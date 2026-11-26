@@ -21,7 +21,7 @@ const mono = JetBrains_Mono({
 export const metadata: Metadata = {
   title: "LPGP Intelligence",
   description:
-    "LPGP Intelligence — private markets intelligence: investors, fund managers, funds, performance, service providers and deals, with a sales CRM, wired to the ops panel.",
+    "LPGP Intelligence — private markets intelligence: investors, fund managers, funds, performance, service providers and deals.",
   // Installable on a phone: the manifest (app/manifest.ts), the home-screen
   // icon and the iOS web-app tags. The status bar is translucent over the
   // black rail, so the app reads edge to edge under the notch.

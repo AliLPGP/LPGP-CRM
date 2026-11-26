@@ -15,7 +15,6 @@ import { isOperatingRole } from "@/lib/directory/operating";
 import { headlineSize } from "@/components/directory/profile-sections";
 import { ClassifyControl } from "@/components/directory/profile-actions";
 import { AddToListButton } from "@/components/directory/profile-actions";
-import { AddToPipelineButton } from "@/components/add-to-pipeline-button";
 import { PortfolioButton } from "@/components/portfolio-button";
 import { ReportButton } from "@/components/report-button";
 import { CompanyLogo } from "@/components/company-logo";
@@ -75,7 +74,6 @@ export async function HeroActions({ company }: { company: Company }) {
   return (
     <div className="flex flex-wrap items-center gap-1.5" data-no-print>
       <PortfolioButton id={company.id} initial={company.in_portfolio} />
-      <AddToPipelineButton companyId={company.id} />
       <AddToListButton companyId={company.id} lists={lists} onLists={onLists.map((l) => l.id)} />
       <ReportButton />
     </div>

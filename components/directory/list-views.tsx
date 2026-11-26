@@ -3,15 +3,13 @@
 import { useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Download, Kanban, ListPlus, Loader2, Pencil, Sparkles, Trash2, X } from "lucide-react";
+import { Download, ListPlus, Loader2, Pencil, Sparkles, Trash2, X } from "lucide-react";
 import {
-  addCompaniesToPipeline,
   createList,
   deleteList,
   removeFromList,
   setListItemNote,
   updateList,
-  type BulkPipelineResult,
 } from "@/lib/directory/actions";
 import type { DirectoryList, DirectoryListItem } from "@/lib/directory/queries";
 import { headcountLabel, sizeLabel, sizeTitle } from "@/lib/directory/format";
@@ -133,7 +131,6 @@ export function ListDetail({
   const [name, setName] = useState(list.name);
   const [description, setDescription] = useState(list.description ?? "");
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const [pipeline, setPipeline] = useState<BulkPipelineResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const router = useRouter();
@@ -190,19 +187,6 @@ export function ListDetail({
           {error ? <p className="mt-2 text-sm text-destructive">{error}</p> : null}
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button
-            variant="outline"
-            disabled={!rows.length || pending}
-            onClick={() =>
-              start(async () => {
-                const r = await addCompaniesToPipeline(targetIds);
-                setPipeline(r);
-                if (r.ok) router.refresh();
-              })
-            }
-          >
-            <Kanban className="h-4 w-4" /> {selected.size ? `Add ${selected.size} to pipeline` : "Add all to pipeline"}
-          </Button>
           <Button asChild variant="outline" disabled={!rows.length}>
             <Link href={`/database?like=${targetIds.slice(0, 10).join(",")}`}>
               <Sparkles className="h-4 w-4" /> Find more like these
@@ -361,35 +345,6 @@ export function ListDetail({
         }
       />
 
-      {pipeline ? (
-        <Modal open onClose={() => setPipeline(null)} size="md">
-          <ModalHeader
-            icon={<Kanban className="h-4 w-4" />}
-            title={pipeline.ok ? `${pipeline.created} lead${pipeline.created === 1 ? "" : "s"} added to your pipeline` : "Couldn't add to the pipeline"}
-            description={pipeline.ok ? "Each one starts at New, owned by you." : pipeline.error}
-            onClose={() => setPipeline(null)}
-          />
-          {pipeline.skipped.length ? (
-            <ModalBody>
-              <p className="text-sm font-medium">Left out ({pipeline.skipped.length})</p>
-              <ul className="mt-2 max-h-64 space-y-1 overflow-y-auto text-sm">
-                {pipeline.skipped.map((s) => (
-                  <li key={s.name} className="flex justify-between gap-3">
-                    <span className="truncate">{s.name}</span>
-                    <span className="shrink-0 text-xs text-muted-foreground">{s.reason}</span>
-                  </li>
-                ))}
-              </ul>
-            </ModalBody>
-          ) : null}
-          <ModalFooter>
-            <Button variant="outline" asChild>
-              <Link href="/leads">Open leads</Link>
-            </Button>
-            <Button onClick={() => setPipeline(null)}>Done</Button>
-          </ModalFooter>
-        </Modal>
-      ) : null}
     </div>
   );
 }

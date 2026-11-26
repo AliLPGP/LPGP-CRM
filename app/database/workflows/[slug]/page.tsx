@@ -304,7 +304,6 @@ export default async function WorkflowPage({ params }: { params: Promise<{ slug:
                 <ul className="space-y-1 text-[12.5px]">
                   <li><Link href="/contacts" className="hover:underline">People — search every contact by firm, title and role</Link></li>
                   <li><Link href="/database/lists" className="hover:underline">Lists — the firms you are working</Link></li>
-                  <li><Link href="/events" className="hover:underline">Event performance — who attended what</Link></li>
                 </ul>
               </Box>
             </div>
@@ -479,8 +478,6 @@ export default async function WorkflowPage({ params }: { params: Promise<{ slug:
               <Box title="Go further">
                 <ul className="space-y-1 text-[12.5px]">
                   <li><Link href="/database/market" className="hover:underline">Service providers — league tables by role</Link></li>
-                  <li><Link href="/pipeline" className="hover:underline">Pipeline — the sponsors being worked</Link></li>
-                  <li><Link href="/accounts" className="hover:underline">Accounts — sponsors won</Link></li>
                 </ul>
               </Box>
             </div>

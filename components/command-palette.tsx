@@ -5,21 +5,14 @@ import { useRouter } from "next/navigation";
 import { createPortal } from "react-dom";
 import {
   Building2,
-  CalendarRange,
   Layers,
   ListChecks,
   Map as MapIcon,
   Sparkles,
   Upload,
   CornerDownLeft,
-  FileSpreadsheet,
   Gauge,
-  Handshake,
-  Kanban,
-  List,
   Loader2,
-  PhoneCall,
-  Receipt,
   Search,
   Settings,
   Star,
@@ -30,7 +23,7 @@ import { cn } from "@/lib/utils";
 import { startNavigation } from "@/components/top-nav";
 
 type PaletteHit = {
-  kind: "lead" | "account" | "company" | "contact";
+  kind: "company" | "contact";
   id: string;
   title: string;
   subtitle: string | null;
@@ -47,42 +40,6 @@ type Command = {
 };
 
 const COMMANDS: Command[] = [
-  { id: "home", label: "Command centre", href: "/crm", icon: Gauge, keywords: "dashboard home overview today" },
-  { id: "pipeline", label: "Pipeline", href: "/pipeline", icon: Kanban, keywords: "board stages deals kanban" },
-  { id: "leads", label: "Leads", href: "/leads", icon: List, keywords: "list prospects" },
-  {
-    id: "workspace",
-    label: "Call workspace",
-    hint: "Work your queue",
-    href: "/leads/workspace",
-    icon: PhoneCall,
-    keywords: "dial call queue phone next",
-  },
-  { id: "accounts", label: "Accounts", hint: "Sponsors", href: "/accounts", icon: Handshake, keywords: "sponsors clients contacts poc" },
-  {
-    id: "import-leads",
-    label: "Import leads",
-    hint: "From a spreadsheet",
-    href: "/import/leads",
-    icon: FileSpreadsheet,
-    keywords: "excel csv xlsx upload spreadsheet",
-  },
-  {
-    id: "deals",
-    label: "My deals",
-    hint: "Yours in the ops panel",
-    href: "/deals",
-    icon: Receipt,
-    keywords: "deal invoice agreement signed contract money sponsor",
-  },
-  {
-    id: "events",
-    label: "Event performance",
-    hint: "Targets vs actuals",
-    href: "/events",
-    icon: CalendarRange,
-    keywords: "event target revenue portfolio series sponsor performance",
-  },
   {
     id: "discover",
     label: "Discover",
@@ -111,19 +68,15 @@ const COMMANDS: Command[] = [
   },
   { id: "contacts", label: "Contacts", href: "/contacts", icon: Users, keywords: "people database" },
   { id: "portfolio", label: "Portfolio", href: "/portfolio", icon: Star, keywords: "starred saved" },
-  { id: "settings", label: "Settings", href: "/settings", icon: Settings, keywords: "preferences ops panel connection" },
+  { id: "settings", label: "Settings", href: "/settings", icon: Settings, keywords: "preferences connection" },
 ];
 
 const KIND_ICON = {
-  lead: List,
-  account: Handshake,
   company: Building2,
   contact: User,
 } as const;
 
 const KIND_LABEL = {
-  lead: "Lead",
-  account: "Account",
   company: "Company",
   contact: "Contact",
 } as const;
@@ -136,7 +89,7 @@ export function openCommandPalette() {
 }
 
 /**
- * ⌘K / Ctrl-K palette: jump to any page, or search leads, accounts, companies
+ * ⌘K / Ctrl-K palette: jump to any page, or search companies
  * and contacts in one box.
  */
 export function CommandPalette() {
@@ -254,7 +207,7 @@ export function CommandPalette() {
                 if (row) go(row.href);
               }
             }}
-            placeholder="Search leads, sponsors, firms — or jump to a page"
+            placeholder="Search firms and people — or jump to a page"
             className="h-12 flex-1 bg-transparent text-[15px] outline-none placeholder:text-muted-foreground"
           />
           {searching ? <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" /> : null}

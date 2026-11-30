@@ -1,10 +1,9 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Download, Kanban, ListPlus, Loader2, Sparkles, Trash2, X } from "lucide-react";
-import { addCompaniesToPipeline, addToList, type BulkPipelineResult } from "@/lib/directory/actions";
+import { Download, ListPlus, Loader2, Sparkles, Trash2, X } from "lucide-react";
+import { addToList } from "@/lib/directory/actions";
 import { deleteCompanies } from "@/lib/actions";
 import { CATEGORIES } from "@/lib/categories";
 import { toCsv } from "@/lib/csv";
@@ -153,42 +152,9 @@ function AddToListModal({
   );
 }
 
-function PipelineModal({ open, onClose, result }: { open: boolean; onClose: () => void; result: BulkPipelineResult | null }) {
-  return (
-    <Modal open={open} onClose={onClose} size="md">
-      <ModalHeader
-        icon={<Kanban className="h-4 w-4" />}
-        title={result?.ok ? `${result.created} lead${result.created === 1 ? "" : "s"} added to your pipeline` : "Couldn't add to the pipeline"}
-        description={result?.ok ? "Each one starts at New, owned by you." : result?.error}
-        onClose={onClose}
-      />
-      {result?.skipped.length ? (
-        <ModalBody>
-          <p className="text-sm font-medium">Left out ({result.skipped.length})</p>
-          <ul className="mt-2 max-h-64 space-y-1 overflow-y-auto text-sm">
-            {result.skipped.map((s) => (
-              <li key={s.name} className="flex justify-between gap-3">
-                <span className="truncate">{s.name}</span>
-                <span className="shrink-0 text-xs text-muted-foreground">{s.reason}</span>
-              </li>
-            ))}
-          </ul>
-        </ModalBody>
-      ) : null}
-      <ModalFooter>
-        <Button variant="outline" asChild>
-          <Link href="/leads">Open leads</Link>
-        </Button>
-        <Button onClick={onClose}>Done</Button>
-      </ModalFooter>
-    </Modal>
-  );
-}
-
-/** One action in the floating bar. */
 const ACTION = "inline-flex h-7 items-center gap-1.5 rounded-lg px-2 text-[12.5px] hover:bg-accent disabled:pointer-events-none disabled:opacity-50";
 
-/** What a selection can become: a list, a pipeline, a lookalike search, a file. Floats over the results while anything is ticked. */
+/** What a selection can become: a list, a lookalike search, a file. Floats over the results while anything is ticked. */
 export function BulkBar({
   selected,
   records,
@@ -209,7 +175,6 @@ export function BulkBar({
   onNotice: (message: string) => void;
 }) {
   const [listOpen, setListOpen] = useState(false);
-  const [pipeline, setPipeline] = useState<BulkPipelineResult | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [pending, start] = useTransition();
@@ -229,20 +194,6 @@ export function BulkBar({
         <button type="button" className={ACTION} onClick={() => setListOpen(true)} disabled={!signedIn}>
           <ListPlus className="h-3.5 w-3.5" /> Add to list
         </button>
-        <button
-          type="button"
-          className={ACTION}
-          disabled={!signedIn || pending}
-          onClick={() =>
-            start(async () => {
-              const r = await addCompaniesToPipeline(ids);
-              setPipeline(r);
-              if (r.ok) router.refresh();
-            })
-          }
-        >
-          {pending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Kanban className="h-3.5 w-3.5" />} Add to pipeline
-        </button>
         <button type="button" className={ACTION} onClick={() => onSimilar(ids.slice(0, 10))}>
           <Sparkles className="h-3.5 w-3.5" /> Find similar
         </button>
@@ -260,12 +211,11 @@ export function BulkBar({
       </div>
 
       {listOpen ? <AddToListModal open onClose={() => setListOpen(false)} ids={ids} lists={lists} onDone={onNotice} /> : null}
-      <PipelineModal open={pipeline != null} onClose={() => setPipeline(null)} result={pipeline} />
       <ConfirmModal
         open={confirmDelete}
         onClose={() => setConfirmDelete(false)}
         title={`Delete ${ids.length} firm${ids.length === 1 ? "" : "s"}?`}
-        description="Their contacts, notes, provider links and commitments go too. Leads and accounts keep their own copy of the name. This can't be undone."
+        description="Their contacts, notes, provider links and commitments go too. This can't be undone."
         pending={pending}
         error={deleteError}
         onConfirm={() =>

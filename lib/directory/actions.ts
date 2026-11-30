@@ -3,11 +3,9 @@
 import { revalidatePath, updateTag } from "next/cache";
 import { getSessionUser } from "../auth";
 import { isCategory } from "../categories";
-import { marketFromCountry } from "../pipeline";
 import { getAdminClient } from "../supabase/admin";
 import { chunk } from "../supabase/paged";
 import { DIRECTORY_TAG } from "./index-server";
-import { normName } from "./normalize";
 
 // Discover's writes: team lists, saved searches, bulk "add to pipeline" and
 // classifying a firm the workbook left unclassified. Everything here needs a
@@ -201,78 +199,6 @@ export async function deleteSavedSearch(id: string): Promise<DirectoryActionResu
 }
 
 // --- Pipeline --------------------------------------------------------------------------
-
-export type BulkPipelineResult = {
-  ok: boolean;
-  error?: string;
-  created: number;
-  /** Firms left out, and why — so nobody steps on a teammate unawares. */
-  skipped: { name: string; reason: string }[];
-};
-
-/**
- * One "New" lead per firm, owned by whoever clicked. A firm someone on the
- * team already has an open lead for is skipped and named in the result: the
- * single-firm add shows the full heads-up; a bulk add just stays out of the way.
- */
-export async function addCompaniesToPipeline(companyIds: string[]): Promise<BulkPipelineResult> {
-  const a = await actor();
-  if (!a.ok) return { ok: false, error: a.error, created: 0, skipped: [] };
-  const targets = ids(companyIds).slice(0, 500);
-  if (!targets.length) return { ok: false, error: "Select at least one firm.", created: 0, skipped: [] };
-
-  const companies: { id: string; name: string; category: string; country: string | null; website: string | null }[] = [];
-  for (const batch of chunk(targets, 150)) {
-    const { data } = await a.supabase
-      .from("companies")
-      .select("id, name, category, country, website")
-      .in("id", batch);
-    companies.push(...(data ?? []));
-  }
-
-  const { data: open } = await a.supabase
-    .from("leads")
-    .select("company_id, company_name, owner_id, stage")
-    .not("stage", "in", '("Confirmed","Blown Out")')
-    .limit(20000);
-  const taken = new Map<string, string | null>();
-  for (const l of open ?? []) {
-    if (l.company_id) taken.set(`id:${l.company_id}`, l.owner_id);
-    if (l.company_name) taken.set(`name:${normName(l.company_name)}`, l.owner_id);
-  }
-
-  const skipped: { name: string; reason: string }[] = [];
-  const rows = [];
-  for (const c of companies) {
-    const owner = taken.get(`id:${c.id}`) ?? taken.get(`name:${normName(c.name)}`);
-    if (owner !== undefined) {
-      skipped.push({ name: c.name, reason: owner === a.userId ? "already in your pipeline" : "a teammate has an open lead" });
-      continue;
-    }
-    rows.push({
-      owner_id: a.userId,
-      company_id: c.id,
-      company_name: c.name,
-      category: c.category,
-      market: marketFromCountry(c.country),
-      website: c.website,
-      country: c.country,
-      stage: "New",
-      source: "Discover",
-    });
-  }
-
-  let created = 0;
-  for (const batch of chunk(rows, 200)) {
-    const { error } = await a.supabase.from("leads").insert(batch);
-    if (error) return { ok: false, error: error.message, created, skipped };
-    created += batch.length;
-  }
-  revalidatePath("/");
-  revalidatePath("/leads");
-  revalidatePath("/pipeline");
-  return { ok: true, created, skipped };
-}
 
 // --- Classification ---------------------------------------------------------------------
 

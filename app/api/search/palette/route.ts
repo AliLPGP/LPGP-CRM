@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { getReadClient } from "@/lib/supabase/server";
 
 export type PaletteHit = {
-  kind: "lead" | "account" | "company" | "contact";
+  kind: "company" | "contact";
   id: string;
   title: string;
   subtitle: string | null;
@@ -26,19 +26,7 @@ export async function GET(req: Request) {
   if (!supabase) return NextResponse.json({ hits: [] as PaletteHit[] });
 
   const like = `%${q}%`;
-  const [leads, accounts, companies, contacts] = await Promise.all([
-    supabase
-      .from("leads")
-      .select("id, company_name, contact_name, stage")
-      .or(`company_name.ilike.${like},contact_name.ilike.${like}`)
-      .order("updated_at", { ascending: false })
-      .limit(6),
-    supabase
-      .from("accounts")
-      .select("id, name, status, tier")
-      .ilike("name", like)
-      .order("name")
-      .limit(5),
+  const [companies, contacts] = await Promise.all([
     supabase
       .from("companies")
       .select("id, name, category, sub_type")
@@ -54,20 +42,6 @@ export async function GET(req: Request) {
   ]);
 
   const hits: PaletteHit[] = [
-    ...(accounts.data ?? []).map((a) => ({
-      kind: "account" as const,
-      id: a.id as string,
-      title: a.name as string,
-      subtitle: [a.status, a.tier].filter(Boolean).join(" · ") || null,
-      href: `/accounts/${a.id}`,
-    })),
-    ...(leads.data ?? []).map((l) => ({
-      kind: "lead" as const,
-      id: l.id as string,
-      title: (l.company_name as string | null) ?? "Untitled lead",
-      subtitle: [l.contact_name, l.stage].filter(Boolean).join(" · ") || null,
-      href: `/leads/${l.id}`,
-    })),
     ...(companies.data ?? []).map((c) => ({
       kind: "company" as const,
       id: c.id as string,

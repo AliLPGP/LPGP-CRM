@@ -4,25 +4,17 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import {
-  BarChart3,
   Bookmark,
   Briefcase,
   Building2,
-  CalendarDays,
   ChevronDown,
-  Command,
-  Contact,
-  FileInput,
   Gauge,
-  Handshake,
-  Kanban,
   Landmark,
   Layers,
   ListChecks,
   LogOut,
   Menu,
   Moon,
-  PhoneCall,
   Search,
   Settings,
   Shield,
@@ -51,7 +43,6 @@ type Icon = typeof Landmark;
 type Item = { href: string; label: string; note?: string };
 type Column = { heading?: string; items: Item[] };
 type Section = { key: string; label: string; href: string; icon: Icon; columns: Column[] };
-type Workspace = "research" | "sales";
 
 const SECTIONS: Section[] = [
   {
@@ -195,19 +186,6 @@ const DATA: Section[] = [
   { key: "import", label: "Import", href: "/import", icon: Upload, columns: [] },
 ];
 
-const SALES: Section[] = [
-  { key: "crm-home", label: "Command centre", href: "/crm", icon: Command, columns: [] },
-  { key: "pipeline", label: "Pipeline", href: "/pipeline", icon: Kanban, columns: [] },
-  { key: "leads", label: "Leads", href: "/leads", icon: Contact, columns: [] },
-  { key: "workspace", label: "Call workspace", href: "/leads/workspace", icon: PhoneCall, columns: [] },
-  { key: "accounts", label: "Accounts", href: "/accounts", icon: Handshake, columns: [] },
-  { key: "my-deals", label: "My deals", href: "/deals", icon: BarChart3, columns: [] },
-  { key: "events", label: "Event performance", href: "/events", icon: CalendarDays, columns: [] },
-  { key: "import-leads", label: "Import leads", href: "/import/leads", icon: FileInput, columns: [] },
-];
-
-const SALES_KEYS = new Set(SALES.map((s) => s.key));
-
 // --- Which item the page belongs to ---------------------------------------------
 // One rule for the sidebar and the pages: the matchers the desk shell already
 // keeps for the directory, then the plain paths of everything else. The
@@ -225,7 +203,7 @@ const SECTION_OF_TAB: Record<string, string> = {
   Lists: "lists",
 };
 
-const PATH_ITEMS: Section[] = [...SALES, ...YOURS, ...DATA.filter((d) => d.key === "import")];
+const PATH_ITEMS: Section[] = [...YOURS, ...DATA.filter((d) => d.key === "import")];
 
 function sectionOf(pathname: string, search: URLSearchParams | null): string | null {
   const s = search ?? new URLSearchParams();
@@ -235,10 +213,6 @@ function sectionOf(pathname: string, search: URLSearchParams | null): string | n
     if ((pathname === it.href || pathname.startsWith(`${it.href}/`)) && (!best || it.href.length > best.href.length)) best = it;
   }
   return best?.key ?? null;
-}
-
-function workspaceOf(key: string | null): Workspace {
-  return key && SALES_KEYS.has(key) ? "sales" : "research";
 }
 
 // --- Navigation in flight ----------------------------------------------------------
@@ -284,41 +258,6 @@ function NavProgress({ pathname, search }: { pathname: string; search: URLSearch
   return pending ? <span className="topnav-progress" aria-hidden /> : null;
 }
 
-// --- The CRM menu, put away or shown, remembered per browser -------------------
-
-const CRM_KEY = "nav:crm";
-const CRM_EVENT = "nav-crm";
-
-function subscribeCrm(cb: () => void) {
-  if (typeof window === "undefined") return () => {};
-  window.addEventListener(CRM_EVENT, cb);
-  window.addEventListener("storage", cb);
-  return () => {
-    window.removeEventListener(CRM_EVENT, cb);
-    window.removeEventListener("storage", cb);
-  };
-}
-
-function readCrm(): boolean {
-  try {
-    return localStorage.getItem(CRM_KEY) !== "hidden";
-  } catch {
-    return true;
-  }
-}
-
-function useCrmShown(): [boolean, () => void] {
-  const shown = useSyncExternalStore(subscribeCrm, readCrm, () => true);
-  const toggle = () => {
-    try {
-      localStorage.setItem(CRM_KEY, shown ? "hidden" : "shown");
-    } catch {
-      /* the choice just does not persist */
-    }
-    window.dispatchEvent(new Event(CRM_EVENT));
-  };
-  return [shown, toggle];
-}
 
 // --- The mobile drawer, open or shut -------------------------------------------
 // One store, so the bar's menu button and the bottom tab bar's "More" open the
@@ -413,7 +352,6 @@ function UserMenu({ user }: { user: SessionUser | null }) {
   const [pending, setPending] = useState(false);
   const close = () => setOpen(false);
   const ref = useDismiss(open, close);
-  const [crmShown, toggleCrm] = useCrmShown();
   if (!user) {
     return (
       <Link href="/login" className="topnav-section">
@@ -457,15 +395,10 @@ function UserMenu({ user }: { user: SessionUser | null }) {
             {user.role === "admin" ? (
               <li>
                 <Link href="/admin" onClick={() => { startNavigation("/admin"); close(); }} className="topnav-link flex items-center gap-2">
-                  <Shield className="h-3.5 w-3.5 opacity-70" /> Team & assignments
+                  <Shield className="h-3.5 w-3.5 opacity-70" /> Team
                 </Link>
               </li>
             ) : null}
-            <li>
-              <button type="button" onClick={() => { toggleCrm(); close(); }} className="topnav-link flex w-full items-center gap-2 text-left">
-                <Command className="h-3.5 w-3.5 opacity-70" /> {crmShown ? "Put the sales CRM away" : "Show the sales CRM"}
-              </button>
-            </li>
             <li>
               <button type="button" onClick={signOut} disabled={pending} className="topnav-link flex w-full items-center gap-2 text-left">
                 <LogOut className="h-3.5 w-3.5 opacity-70" /> {pending ? "Signing out…" : "Sign out"}
@@ -563,46 +496,14 @@ function NavGroup({ label, items, nav }: { label: string; items: Section[]; nav:
   );
 }
 
-function WorkspaceSwitch({ value, onChange }: { value: Workspace; onChange: (w: Workspace) => void }) {
-  return (
-    <div className="ws-switch" role="group" aria-label="Workspace">
-      {(["research", "sales"] as const).map((w) => (
-        <button key={w} type="button" onClick={() => onChange(w)} aria-pressed={value === w} className={cn("ws-option", value === w && "is-on")}>
-          {w === "research" ? "Research" : "Sales"}
-        </button>
-      ))}
-    </div>
-  );
-}
-
 function SideBody({ pathname, search, onNavigate }: { pathname: string; search: URLSearchParams | null; onNavigate: () => void }) {
-  const [crmShown] = useCrmShown();
   const current = sectionOf(pathname, search);
-  // The workspace follows the page; a switch the reader flips holds until
-  // they move to another page.
-  const [picked, setPicked] = useState<{ path: string; ws: Workspace } | null>(null);
-  const derived = workspaceOf(current);
-  const ws: Workspace = !crmShown ? "research" : picked && picked.path === pathname ? picked.ws : derived;
   const nav: NavState = { pathname, search, current, onNavigate };
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      {crmShown ? (
-        <div className="px-3 pb-3">
-          <WorkspaceSwitch value={ws} onChange={(w) => setPicked({ path: pathname, ws: w })} />
-        </div>
-      ) : null}
-      <nav className="sidenav-scroll" aria-label={ws === "sales" ? "Sales" : "Research"}>
-        {ws === "research" ? (
-          <>
-            <NavGroup label="Directory" items={SECTIONS} nav={nav} />
-            <NavGroup label="Your work" items={YOURS} nav={nav} />
-          </>
-        ) : (
-          <>
-            <NavGroup label="Sales" items={SALES} nav={nav} />
-            <NavGroup label="Your work" items={[SECTIONS.find((s) => s.key === "people")!, ...YOURS]} nav={nav} />
-          </>
-        )}
+      <nav className="sidenav-scroll" aria-label="Research">
+        <NavGroup label="Directory" items={SECTIONS} nav={nav} />
+        <NavGroup label="Your work" items={YOURS} nav={nav} />
         <NavGroup label="Data" items={DATA} nav={nav} />
       </nav>
     </div>

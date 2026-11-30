@@ -1,4 +1,8 @@
-# LPGP Connect — Sales CRM
+# LPGP Intelligence
+
+> The sales CRM (pipeline, leads, accounts, my deals, event performance) used
+> to live here too. It is now its own product in the `CRM` repo; its old
+> addresses in this app redirect to the directory.
 
 The sales side of **LPGP Connect** (finance, capital markets, private markets).
 Companies sit in three books — **LPs** (institutional investors), **GPs** (fund
@@ -16,41 +20,6 @@ optionally record deals into it.
 > John Smith. Nothing is filled in and nothing is blocked; you just know.
 
 ## Features
-
-### Selling
-
-- **Command centre** — calls made today, connect rate, open pipeline, what needs
-  you now, plus the queue's next six leads and live event revenue from the tracker.
-- **Call workspace** (`/leads/workspace`) — work a queue one lead at a time:
-  click to dial, a running timer, eight one-key dispositions, notes, stage change
-  and call-back scheduling, then **Save & next**. Overdue call-backs sort first,
-  then high priority, then never-called, then the stalest lead — so working
-  top-to-bottom is always the right order. `1`–`8` pick an outcome, `c` dials,
-  `n`/`p` move, `⌘↵` saves.
-- **Heads-up on add** — every lead says which events it's for. Adding a company
-  checks, per event, whether a teammate is already on it or it has already signed
-  (per the ops panel, with the signer resolved from their initials), and says so
-  before you reach out. Informational only: it never edits the form. The same
-  check holds a one-click add from a company profile until you've seen it, and
-  the call workspace shows "also in the pipeline" before you dial.
-- **Pipeline board** — drag leads between stages, filter by market or owner.
-- **Accounts** — one record per sponsor won, with tabs for **points of contact**
-  (full CRUD, one primary each), **events & money** (allocations straight from
-  the tracker), activity and notes. Calling or emailing a contact from the card
-  logs it, so the timeline can't overstate how often you've been in touch.
-- **Spreadsheet import** — drop in an `.xlsx`/`.csv`, confirm the auto-matched
-  columns, and import. Duplicates are filtered against the pipeline *and* within
-  the file, and any company already sponsoring an event is flagged and linked.
-- **My deals** — your deals as the tracker holds them, picked up automatically
-  from the initials it stamps on each one. Adding a deal checks the tracker
-  first: if something like it is already there you're asked "is it this one?"
-  and can adopt it instead of entering the same business twice. Each deal shows
-  where its paperwork stands — **need to send invoice**, awaiting signature, or
-  signed.
-- **Event performance** — every event in the ops panel against a target you set
-  here, with per-portfolio roll-ups across the seven programme series, and an
-  expandable list of who is sponsoring each event and who has paid.
-- **⌘K palette** — jump to any page or search leads, sponsors, firms and people.
 
 ### Database
 

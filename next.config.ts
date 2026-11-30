@@ -6,6 +6,15 @@ const nextConfig: NextConfig = {
     "/database": ["./supabase/sql-parts/3-directory/*.sql", "./supabase/sql-parts/4-intelligence/*.sql", "./supabase/migrations/001[45]_*.sql"],
     "/import/directory": ["./supabase/sql-parts/3-directory/*.sql", "./supabase/sql-parts/4-intelligence/*.sql", "./supabase/migrations/001[45]_*.sql", "./data/intelligence/*.json"],
   },
+  // The sales CRM moved to its own product. Its old addresses land on the
+  // directory rather than a 404.
+  async redirects() {
+    return ["/crm", "/pipeline", "/leads", "/leads/:path*", "/accounts", "/accounts/:path*", "/deals", "/events", "/import/leads"].map((source) => ({
+      source,
+      destination: "/database",
+      permanent: false,
+    }));
+  },
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "logo.clearbit.com" },

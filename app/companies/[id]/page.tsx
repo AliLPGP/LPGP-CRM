@@ -1,5 +1,4 @@
 import { Suspense } from "react";
-import { SalesPanel } from "@/components/story/sales-panel";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowUpRight, Globe, Link2 } from "lucide-react";
@@ -166,7 +165,7 @@ export default async function CompanyPage({
         </div>
       </header>
 
-      {/* The story on the left; beside it from xl up, the sales panel and the actions. */}
+      {/* The story on the left; beside it from xl up, the actions. */}
       <div className="story-split mt-2">
         <div className="min-w-0">
           <Suspense fallback={<FiguresSkeleton />}>
@@ -181,12 +180,9 @@ export default async function CompanyPage({
             <Further company={company} counts={counts} base={base} />
           </Suspense>
         </div>
-        <aside className="story-aside order-first space-y-3 xl:order-none xl:mt-8" aria-label="Actions and sales">
+        <aside className="story-aside order-first space-y-3 xl:order-none xl:mt-8" aria-label="Actions">
           <Suspense fallback={<div className="h-9" />}>
             <HeroActions company={company} />
-          </Suspense>
-          <Suspense fallback={<div className="sales-panel h-32" />}>
-            <SalesPanel companyId={company.id} />
           </Suspense>
         </aside>
       </div>
